@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building the glass box — Louis Bensard</title>
+<meta name="description" content="I wrote myself an 18-module course to learn AI by building it: a language model from scratch, carried through every stage a frontier model goes through. What it taught me about the field, and about learning with an AI.">
+<meta property="og:title" content="Building the glass box">
+<meta property="og:description" content="An 18-module course to learn AI by building it, and what it taught me about the field and about learning with an AI.">
+<meta property="og:type" content="article">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F6F3;
+    --ink: #171A21;
+    --muted: #616875;
+    --rule: #D6D9D3;
+    --accent: #B4711C;
+    --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #13161C;
+      --ink: #E9EAE5;
+      --muted: #9AA1AC;
+      --rule: #2B3039;
+      --accent: #E2A34A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #13161C;
+    --ink: #E9EAE5;
+    --muted: #9AA1AC;
+    --rule: #2B3039;
+    --accent: #E2A34A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(680px, 100% - 2rem); margin-inline: auto; }
+  nav { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: .95rem; }
+  nav .wrap { display: flex; justify-content: space-between; gap: 1rem; }
+  nav a { text-decoration: none; }
+  nav .name { font-family: var(--serif); font-size: 1.15rem; }
+  nav .back { color: var(--muted); }
+  header { padding: clamp(2.5rem, 7vw, 4.5rem) 0 1.5rem; }
+  h1 { font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 1rem; }
+  .dek { font-size: 1.2rem; color: var(--muted); font-style: italic; margin: 0 0 1.2rem; }
+  .byline { font-family: var(--sans); font-size: .88rem; color: var(--muted); margin: 0; }
+  article { padding-bottom: 3rem; }
+  article p { margin: 0 0 1.15em; }
+  h2 { font-weight: 500; font-size: 1.45rem; line-height: 1.2; margin: 2.4rem 0 .8rem; }
+  strong { font-weight: 500; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .8em; }
+  .rules { padding-left: 1.2rem; margin: 0 0 1.2em; }
+  .rules li { margin-bottom: .6em; }
+  footer { border-top: 1px solid var(--rule); padding: 1.6rem 0 2.4rem; font-family: var(--sans); font-size: .9rem; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  @media (max-width: 520px) { body { font-size: 18px; } }
+</style>
+</head>
+<body>
+
+<nav aria-label="Site">
+  <div class="wrap">
+    <a class="name" href="../../">Louis Bensard</a>
+    <a class="back" href="../../#writing">All writing</a>
+  </div>
+</nav>
+
+<main class="wrap">
+<header>
+  <h1>Building the glass box</h1>
+  <p class="dek">I wrote myself an 18-module course to learn AI by building it. Here is what it taught me about the field, and about learning with an AI.</p>
+  <p class="byline">Louis Bensard · November 2026</p>
+</header>
+
+<article>
+<p>I use AI every day, and I ship it to customers. At Sightline I built a transformer forecasting system from scratch. But much of the field around it was still a black box to me: how a language model is pretrained, what post-training does to it, why serving it costs what it costs, and which claims about it are true. I could use the words. I could not derive the numbers.</p>
+
+<p>So this autumn I designed a course with one student: me. The rule was simple. Build a language model from scratch at a small scale, then take it through every stage a frontier model goes through: pretraining; instruction tuning, preference tuning and reinforcement learning; serving; reasoning at test time; evaluation; agents, and attacks on agents. Then study the ecosystem around it: applications, the economics of compute, the labs, policy, and where it all goes next.</p>
+
+<p>That came to eighteen modules, each small enough to run on a laptop and one rented GPU, so nothing stays abstract. The mechanisms are the same ones the largest models use. What separates them is scale. The result is <a href="https://github.com/LouisBensard/ai-glassbox">AI Glassbox</a>. Eleven of its modules have a lab: the code, nearly 600 unit tests, and a script that runs every stage at a tiny size, so anyone can check that it works.</p>
+
+<h2>Using AI to learn AI</h2>
+
+<p>I built it with an AI assistant. Claude wrote most of the code and drafted the study chapters. I designed the curriculum, ran every stage, trained every model, read and tested every component, and wrote my own notes.</p>
+
+<p>That sounds like a shortcut. It was not. It changed what the work was. With a capable assistant, code is cheap to produce. Understanding it is not. So my job became checking. Is this number derived or assumed? Does this test prove what it claims? Does the chapter say what the code does? Every lab has a walkthrough that maps each function to the concept it implements, because having the code is not the point.</p>
+
+<p>I set three rules early, and they did most of the teaching:</p>
+
+<ul class="rules">
+  <li><strong>Every lab is a gate.</strong> Each stage passes or fails against a criterion written before the run. When a result is real but not what I hoped for, it is logged as a finding, not dressed up as a pass.</li>
+  <li><strong>Predictions are sealed before the run.</strong> A prediction written after the fact is not one. The code hashes and timestamps each prediction, and refuses to make a new one once the result exists.</li>
+  <li><strong>Every claim carries its evidence.</strong> A number I could not measure is tagged as an estimate. A disputed claim is tagged as contested. By the end, the chapters held about 375 estimate tags and 127 contested ones. That ratio says something about the field.</li>
+</ul>
+
+<h2>What the build taught me</h2>
+
+<p><strong>A scaling law is something you can hold in your hand.</strong> I trained four models, from 5.5 million to 107.5 million parameters, each on the same 2 billion tokens of FineWeb-Edu. Validation loss fell from 3.06 to 2.48. A power law fits the four points with an error of 0.0013. From that fit I predicted the loss of a fifth model, with 235 million parameters and twice the compute of the largest: 2.3708. That number is sealed in the repo, dated before the fifth model ever trained. At the tiny test size, the held-out model came in <em>below</em> the floor that the fit said no model could beat. A law fitted on small models is a forecast, not physics.</p>
+
+<p><strong>Your code is the bottleneck before the hardware is.</strong> My first pretraining run on an H100 reached about 1.4% of the GPU's peak. At that speed, the lab would have taken 140 hours. The fix was two flags: PyTorch's fused attention kernel and <code>torch.compile</code>. Neither changes the maths. Before this, "GPU utilisation" was a phrase to me. Now it is the first line I check.</p>
+
+<p><strong>Every trick has a price.</strong> I stretched my 110M model's context to twice its training length with position interpolation. Past the old limit, the loss held at about 3.1, where plain extrapolation climbed to 4.65. But in the same run, the model's ability to recall a planted sequence fell from 71% to 3%, even inside the window it was trained on. The headline metric looked fine. The capability under it was gone.</p>
+
+<p><strong>A bad judge gets worse the more choices you give it.</strong> Best-of-N sampling generates many answers and lets a verifier pick one. At test size, my verifier was barely better than a coin flip. Accuracy fell from 21% with one sample to 7.5% with 256. The more options a weak judge has, the more often it picks one that only looks right. The same is true of evaluation pipelines in production.</p>
+
+<p><strong>Derive first, then measure.</strong> In serving, I predicted the speed-up from speculative decoding before I measured it: 1.40× predicted, 1.29× measured. Being off by 8% from first principles is a good day. It also tells you exactly where your model of the system is wrong.</p>
+
+<h2>The most useful file is the errata log</h2>
+
+<p>My favourite file in the repo is the corrections log. Entry one: a chapter said my pretraining runs had a "measured" speed of 2–6 TFLOP/s. Nobody had measured it. It was an estimate in one chapter, and it became a measured fact by the time it reached the next. Other entries are smaller: an off-by-one in a cache budget, a kernel count that counted nested copies twice, a number rounded too early. One is larger: a chapter said open models lag the frontier by "about four months". That was one measurer's figure. An independent government evaluation measured about eight.</p>
+
+<p>This is the lesson I take furthest. When an AI helps you write, the danger is not the wrong answer you can spot. It is the plausible number that nobody measured, which gets more confident each time it is repeated. The defence is boring: tag every number with where it came from, and keep a public log of what you got wrong.</p>
+
+<p>The same honesty applies to my own results. My prompt-injection monitor blocked 30 of 30 attacks. That proves less than it sounds, because I wrote both the attacks and the patterns that catch them.</p>
+
+<h2>What is still open</h2>
+
+<p>Most labs have run only at test size, on a CPU. The full-scale runs for reasoning, evaluation, agents and security come next, and so does the fifth pretraining model that will score the sealed prediction. I will post the number, whatever it is.</p>
+
+<h2>What changed</h2>
+
+<p>When I read a claim about AI now, such as a benchmark jump, a cost per token or a lab's timeline, I can usually work out where it came from and what would have to be true for it to hold. That was the goal: to derive any cost, explain any design choice and judge any claim, my own included.</p>
+
+<p>The last module is about forecasting, and it ends with a tracker of my own predictions about where AI goes next, written down so they can be scored. A forecast that is never written down is never scored, so you never learn whether your judgment is any good. Pilots have a version of this: you trust an instrument only after you check it against the horizon. The box is not all glass yet. But I can see where the screws are.</p>
+
+<p>The course, the code and the corrections log are all on <a href="https://github.com/LouisBensard/ai-glassbox">GitHub</a>.</p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Louis Bensard · New York</span>
+    <span><a href="../../#writing">All writing</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
